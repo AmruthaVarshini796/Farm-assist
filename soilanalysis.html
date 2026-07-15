@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Soil Health Analysis | Farm Assist</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8f9fa;
+    }
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    h2 { color: #222; }
+    label {
+      display: block;
+      text-align: left;
+      margin: 15px 0 5px;
+      font-weight: 600;
+    }
+    select, input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    #image-preview {
+      margin: 20px 0;
+      max-width: 100%;
+      max-height: 250px;
+      display: none;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+    }
+    .btn {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      margin: 10px;
+    }
+    .btn:hover {
+      background-color: #218838;
+    }
+    .back-button {
+      display: inline-block;
+      margin-top: 30px;
+      text-decoration: none;
+      color: #28a745;
+      font-weight: 600;
+    }
+    .results {
+      margin-top: 30px;
+      text-align: left;
+    }
+    .results p {
+      font-size: 16px;
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Soil Health Analysis</h2>
+    <p>Upload a clear soil image and fill in the details to generate an analysis.</p>
+
+    <label for="soil-image">Upload Soil Image:</label>
+    <input type="file" id="soil-image" accept="image/*" onchange="previewImage(event)">
+    <img id="image-preview" alt="Soil Preview">
+
+    <label for="soil-color">Soil Color:</label>
+    <select id="soil-color">
+      <option value="">Select Color</option>
+      <option value="dark brown">Dark Brown</option>
+      <option value="red">Red</option>
+      <option value="black">Black</option>
+      <option value="sandy">Sandy</option>
+      <option value="gray">Gray</option>
+    </select>
+
+    <label for="soil-condition">Soil Condition:</label>
+    <select id="soil-condition">
+      <option value="">Select Condition</option>
+      <option value="dry">Dry</option>
+      <option value="moist">Moist</option>
+      <option value="wet">Wet</option>
+    </select>
+
+    <label for="growth-status">Plant Growth Status:</label>
+    <select id="growth-status">
+      <option value="">Select Growth Status</option>
+      <option value="no growth">No Growth</option>
+      <option value="slow growth">Slow Growth</option>
+      <option value="healthy growth">Healthy Growth</option>
+    </select>
+
+    <button class="btn" onclick="generateResults()">Generate Results</button>
+    <button class="generate-button" onclick="exportAsPDF()">Export as PDF</button>
+
+
+  <div id="pdf-content">  
+    <div class="results" id="results"></div>
+  </div>
+
+    <br><a href="index.html" class="back-button">← Back to Home</a>
+  </div>
+
+  <script>
+    function previewImage(event) {
+      const fileInput = event.target;
+      const preview = document.getElementById('image-preview');
+      const file = fileInput.files[0];
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          preview.src = e.target.result;
+          preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function generateResults() {
+  const color = document.getElementById("soil-color").value;
+  const condition = document.getElementById("soil-condition").value;
+  const growth = document.getElementById("growth-status").value;
+  const resultsDiv = document.getElementById("results");
+
+  if (!color || !condition || !growth) {
+    resultsDiv.innerHTML = "<p style='color:red;'>Please fill in all fields before generating results.</p>";
+    return;
+  }
+
+  // Determine health
+  let health = "";
+  let measures = "";
+  let crops = "";
+
+  if (condition === "moist" && growth === "healthy growth") {
+    health = "Excellent";
+    measures = "Maintain moisture, add compost regularly, monitor nutrient levels.";
+    crops = "Wheat, Rice, Maize, Soybeans";
+  } else if (condition === "dry") {
+    health = "Poor";
+    measures = "Increase irrigation, add organic matter or mulch, and avoid chemical fertilizers.";
+    crops = "Millets, Sorghum, Pulses";
+  } else if (condition === "wet") {
+    health = "Overwatered";
+    measures = "Improve drainage, reduce watering, and use raised beds.";
+    crops = "Rice, Taro, Water chestnut";
+  } else {
+    health = "Moderate";
+    measures = "Add compost and test soil pH.";
+    crops = "Tomato, Okra, Beans";
+  }
+
+  let summary = `
+    <h3>Soil Analysis Results:</h3>
+    <p><strong>Soil Color:</strong> ${color}</p>
+    <p><strong>Condition:</strong> ${condition}</p>
+    <p><strong>Plant Growth:</strong> ${growth}</p>
+    <p><strong>Overall Health:</strong> ${health}</p>
+    <p><strong>Measures to be Taken:</strong> ${measures}</p>
+    <p><strong>Suitable Crops to Grow:</strong> ${crops}</p>
+  `;
+
+  resultsDiv.innerHTML = summary;
+}
+
+ function exportAsPDF() {
+  const resultsDiv = document.getElementById("pdf-content");
+
+  if (!resultsDiv || resultsDiv.innerHTML.trim() === "") {
+    alert("Please generate results before exporting.");
+    return;
+  }
+
+  const opt = {
+    margin: 0.5,
+    filename: 'soil-analysis-report.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+  };
+
+  html2pdf().from(resultsDiv).set(opt).save();
+}
+
+
+  </script>
+</body>
+</html>
